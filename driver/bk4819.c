@@ -365,10 +365,18 @@ int16_t BK4819_GetRSSI_dBm(void)
 
 void BK4819_ToggleGpioOut(BK4819_GPIO_PIN_t Pin, bool bSet)
 {
+    const uint16_t prev = gBK4819_GpioOutState;
+
     if (bSet)
         gBK4819_GpioOutState |=  (0x40u >> Pin);
     else
         gBK4819_GpioOutState &= ~(0x40u >> Pin);
+
+    // REG_33 is only ever written here and in BK4819_Init (after the chip
+    // reset), so the shadow copy is authoritative: skip redundant SPI writes
+    // (e.g. two per spectrum step from PickRXFilterPathBasedOnFrequency)
+    if (gBK4819_GpioOutState == prev)
+        return;
 
     BK4819_WriteRegister(BK4819_REG_33, gBK4819_GpioOutState);
 }

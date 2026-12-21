@@ -14,12 +14,14 @@
  *     limitations under the License.
  */
 
+#include <stdbool.h>
 #include <stddef.h>
 #include <string.h>
 
 #include "driver/eeprom.h"
 #include "driver/i2c.h"
 #include "driver/system.h"
+#include "driver/systick.h"
 
 void EEPROM_ReadBuffer(uint16_t Address, void *pBuffer, uint8_t Size)
 {
@@ -37,6 +39,29 @@ void EEPROM_ReadBuffer(uint16_t Address, void *pBuffer, uint8_t Size)
     I2C_ReadBuffer(pBuffer, Size);
 
     I2C_Stop();
+}
+
+// The EEPROM ignores its address (NACK) while an internal write cycle is in
+// progress, so poll it instead of always sleeping for the worst case.
+// Polling is only trusted once it has seen the chip busy: if the very first
+// poll is ACKed (a write cannot finish that fast) ACK detection is not
+// working, so fall back to the old fixed delay. If it never ACKs, the loop
+// gives up after ~10ms (64 polls of ~160us), a little over the old delay.
+static void EEPROM_WaitWriteComplete(void)
+{
+    for (unsigned int i = 0; i < 64; i++) {
+        I2C_Start();
+        const bool ack = I2C_Write(0xA0) == 0;
+        I2C_Stop();
+
+        if (ack) {
+            if (i == 0)
+                SYSTEM_DelayMs(8);
+            return;
+        }
+
+        SYSTICK_DelayUs(100);
+    }
 }
 
 void EEPROM_WriteBuffer(uint16_t Address, const void *pBuffer)
@@ -58,6 +83,5 @@ void EEPROM_WriteBuffer(uint16_t Address, const void *pBuffer)
     I2C_WriteBuffer(pBuffer, 8);
     I2C_Stop();
 
-    // give the EEPROM time to burn the data in (apparently takes 5ms)
-    SYSTEM_DelayMs(8);
+    EEPROM_WaitWriteComplete();
 }
