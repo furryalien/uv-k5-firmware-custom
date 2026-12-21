@@ -266,6 +266,10 @@ static void CMD_051B(const uint8_t *pBuffer)
     if (pCmd->Timestamp != Timestamp)
         return;
 
+    // the reply buffer only holds 128 bytes of data
+    if (pCmd->Size > sizeof(Reply.Data.Data))
+        return;
+
     gSerialConfigCountDown_500ms = 12; // 6 sec
 
     #ifdef ENABLE_FMRADIO
@@ -298,8 +302,14 @@ static void CMD_051D(const uint8_t *pBuffer)
     if (pCmd->Timestamp != Timestamp)
         return;
 
+    // the data length must fit in what was actually received:
+    // Header.Size counts Offset, Size, bAllowPassword, Timestamp and Data
+    if (pCmd->Header.Size < (sizeof(*pCmd) - sizeof(pCmd->Header)) ||
+        pCmd->Size > pCmd->Header.Size - (sizeof(*pCmd) - sizeof(pCmd->Header)))
+        return;
+
     gSerialConfigCountDown_500ms = 12; // 6 sec
-    
+
     bReloadEeprom = false;
 
     #ifdef ENABLE_FMRADIO

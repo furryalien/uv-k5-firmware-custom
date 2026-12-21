@@ -263,7 +263,9 @@ void DTMF_HandleRequest(void)
 
         Offset = gDTMF_RX_index - strlen(String);
 
-        if (CompareMessage(gDTMF_RX + Offset, String, strlen(String), true))
+        // exact match only: the group call wildcard must not be able to kill
+        if (gDTMF_RX_index >= strlen(String) &&
+            CompareMessage(gDTMF_RX + Offset, String, strlen(String), false))
         {   // bugger
 
             if (gEeprom.PERMIT_REMOTE_KILL)
@@ -304,7 +306,9 @@ void DTMF_HandleRequest(void)
 
         Offset = gDTMF_RX_index - strlen(String);
 
-        if (CompareMessage(gDTMF_RX + Offset, String, strlen(String), true))
+        // exact match only: the group call wildcard must not be able to revive
+        if (gDTMF_RX_index >= strlen(String) &&
+            CompareMessage(gDTMF_RX + Offset, String, strlen(String), false))
         {   // shit, we're back !
 
             gSetting_KILLED  = false;
@@ -352,7 +356,8 @@ void DTMF_HandleRequest(void)
 
         Offset = gDTMF_RX_index - strlen(String);
 
-        if (CompareMessage(gDTMF_RX + Offset, String, strlen(String), false))
+        if (gDTMF_RX_index >= strlen(String) &&
+            CompareMessage(gDTMF_RX + Offset, String, strlen(String), false))
         {   // we got a response
             gDTMF_State    = DTMF_STATE_CALL_OUT_RSP;
             DTMF_clear_RX();
@@ -374,7 +379,8 @@ void DTMF_HandleRequest(void)
 
         Offset = gDTMF_RX_index - strlen(String) - 3;
 
-        if (CompareMessage(gDTMF_RX + Offset, String, strlen(String), true))
+        if (gDTMF_RX_index >= strlen(String) + 3 &&
+            CompareMessage(gDTMF_RX + Offset, String, strlen(String), true))
         {   // it's for us !
 
             gDTMF_CallState = DTMF_CALL_STATE_RECEIVED;

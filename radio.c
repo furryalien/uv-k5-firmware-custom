@@ -102,10 +102,11 @@ bool RADIO_CheckValidChannel(uint16_t channel, bool checkScanList, uint8_t scanL
         return false;
     }
 
-    //return true;
+    // priority channels only exist for scan lists 1..3 (the scanner visits
+    // them separately, so they are skipped here); lists 0 and 4 have none
+    if (scanList == 0 || scanList > ARRAY_SIZE(gEeprom.SCANLIST_PRIORITY_CH1))
+        return true;
 
-    // I don't understand what this code is for...
-    
     const uint8_t PriorityCh1 = gEeprom.SCANLIST_PRIORITY_CH1[scanList - 1];
     const uint8_t PriorityCh2 = gEeprom.SCANLIST_PRIORITY_CH2[scanList - 1];
 

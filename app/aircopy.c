@@ -127,7 +127,9 @@ void AIRCOPY_StorePacket(void)
 
     uint16_t Offset = g_FSK_Buffer[1];
 
-    if (Offset >= 0x1E00) {
+    // each packet carries one 64 byte block; reject anything that is not
+    // block aligned or that would reach into the calibration area at 0x1E00
+    if ((Offset & 0x3F) != 0 || Offset > 0x1E00 - 64) {
         gErrorsDuringAirCopy++;
         return;
     }

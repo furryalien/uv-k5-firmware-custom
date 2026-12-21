@@ -205,6 +205,7 @@ void SETTINGS_InitEEPROM(void)
     EEPROM_ReadBuffer(0x0EE0, Data, sizeof(gEeprom.ANI_DTMF_ID));
     if (DTMF_ValidateCodes((char *)Data, sizeof(gEeprom.ANI_DTMF_ID))) {
         memcpy(gEeprom.ANI_DTMF_ID, Data, sizeof(gEeprom.ANI_DTMF_ID));
+        gEeprom.ANI_DTMF_ID[sizeof(gEeprom.ANI_DTMF_ID) - 1] = 0; // a full length code has no terminator
     } else {
         strcpy(gEeprom.ANI_DTMF_ID, "123");
     }
@@ -214,6 +215,7 @@ void SETTINGS_InitEEPROM(void)
     EEPROM_ReadBuffer(0x0EE8, Data, sizeof(gEeprom.KILL_CODE));
     if (DTMF_ValidateCodes((char *)Data, sizeof(gEeprom.KILL_CODE))) {
         memcpy(gEeprom.KILL_CODE, Data, sizeof(gEeprom.KILL_CODE));
+        gEeprom.KILL_CODE[sizeof(gEeprom.KILL_CODE) - 1] = 0; // a full length code has no terminator
     } else {
         strcpy(gEeprom.KILL_CODE, "ABCD9");
     }
@@ -222,6 +224,7 @@ void SETTINGS_InitEEPROM(void)
     EEPROM_ReadBuffer(0x0EF0, Data, sizeof(gEeprom.REVIVE_CODE));
     if (DTMF_ValidateCodes((char *)Data, sizeof(gEeprom.REVIVE_CODE))) {
         memcpy(gEeprom.REVIVE_CODE, Data, sizeof(gEeprom.REVIVE_CODE));
+        gEeprom.REVIVE_CODE[sizeof(gEeprom.REVIVE_CODE) - 1] = 0; // a full length code has no terminator
     } else {
         strcpy(gEeprom.REVIVE_CODE, "9DCBA");
     }
@@ -231,6 +234,7 @@ void SETTINGS_InitEEPROM(void)
     EEPROM_ReadBuffer(0x0EF8, Data, sizeof(gEeprom.DTMF_UP_CODE));
     if (DTMF_ValidateCodes((char *)Data, sizeof(gEeprom.DTMF_UP_CODE))) {
         memcpy(gEeprom.DTMF_UP_CODE, Data, sizeof(gEeprom.DTMF_UP_CODE));
+        gEeprom.DTMF_UP_CODE[sizeof(gEeprom.DTMF_UP_CODE) - 1] = 0; // a full length code has no terminator
     } else {
         strcpy(gEeprom.DTMF_UP_CODE, "12345");
     }
@@ -239,6 +243,7 @@ void SETTINGS_InitEEPROM(void)
     EEPROM_ReadBuffer(0x0F08, Data, sizeof(gEeprom.DTMF_DOWN_CODE));
     if (DTMF_ValidateCodes((char *)Data, sizeof(gEeprom.DTMF_DOWN_CODE))) {
         memcpy(gEeprom.DTMF_DOWN_CODE, Data, sizeof(gEeprom.DTMF_DOWN_CODE));
+        gEeprom.DTMF_DOWN_CODE[sizeof(gEeprom.DTMF_DOWN_CODE) - 1] = 0; // a full length code has no terminator
     } else {
         strcpy(gEeprom.DTMF_DOWN_CODE, "54321");
     }
