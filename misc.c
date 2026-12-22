@@ -79,6 +79,10 @@ const uint16_t    power_save2_10ms                 =   200 / 10;   // 200ms
 #ifdef ENABLE_VOX
     const uint16_t    vox_stop_count_down_10ms         =  1000 / 10;   // 1 second
 #endif
+#ifdef ENABLE_VOX_DELAY
+    // VOX hang time choices (VoxDly menu): 200ms .. 1500ms
+    const uint8_t     gVoxDelayTable_10ms[6]           = {20, 30, 50, 75, 100, 150};
+#endif
 
 const uint16_t    NOAA_countdown_10ms              =  5000 / 10;   // 5 seconds
 const uint16_t    NOAA_countdown_2_10ms            =   500 / 10;   // 500ms
@@ -130,6 +134,15 @@ enum BacklightOnRxTx_t gSetting_backlight_on_tx_rx;
     #endif
     bool          gSetting_set_tmr = 0;
     bool          gSetting_set_ptt_session;
+    #ifdef ENABLE_VOX_DELAY
+        uint8_t       gSetting_vox_delay = VOX_DELAY_DEFAULT;
+    #endif
+    #ifdef ENABLE_TX_TOGGLE
+        bool          gSetting_tx_disable = false;
+    #endif
+    #ifdef ENABLE_RX_LOCK
+        bool          gSetting_rx_lock = false;
+    #endif
     #ifdef ENABLE_FEAT_F4HWN_DEBUG
         uint8_t       gDebug;
     #endif

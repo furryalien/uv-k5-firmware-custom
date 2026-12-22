@@ -259,9 +259,18 @@ int MENU_GetLimits(uint8_t menu_id, int32_t *pMin, int32_t *pMax)
 #ifdef ENABLE_FEAT_F4HWN
         case MENU_SET_TMR:
 #endif
+#ifdef ENABLE_RX_LOCK
+        case MENU_RX_LOCK:
+#endif
             //*pMin = 0;
             *pMax = ARRAY_SIZE(gSubMenu_OFF_ON) - 1;
             break;
+#ifdef ENABLE_VOX_DELAY
+        case MENU_VOX_DELAY:
+            //*pMin = 0;
+            *pMax = ARRAY_SIZE(gVoxDelayTable_10ms) - 1;
+            break;
+#endif
         case MENU_AM:
             //*pMin = 0;
             *pMax = ARRAY_SIZE(gModulationStr) - 1;
@@ -967,6 +976,17 @@ void MENU_AcceptSetting(void)
         case MENU_SET_TMR:
             gSetting_set_tmr = gSubMenuSelection;
             break;
+        #ifdef ENABLE_VOX_DELAY
+            case MENU_VOX_DELAY:
+                gSetting_vox_delay = gSubMenuSelection;
+                break;
+        #endif
+        #ifdef ENABLE_RX_LOCK
+            case MENU_RX_LOCK:
+                gSetting_rx_lock     = gSubMenuSelection;
+                gFlagReconfigureVfos = true;
+                break;
+        #endif
         case MENU_TX_LOCK:
             gTxVfo->TX_LOCK = gSubMenuSelection;
             gRequestSaveChannel       = 1;
@@ -1412,6 +1432,16 @@ void MENU_ShowCurrentSetting(void)
         case MENU_SET_TMR:
             gSubMenuSelection = gSetting_set_tmr;
             break;
+        #ifdef ENABLE_VOX_DELAY
+            case MENU_VOX_DELAY:
+                gSubMenuSelection = gSetting_vox_delay;
+                break;
+        #endif
+        #ifdef ENABLE_RX_LOCK
+            case MENU_RX_LOCK:
+                gSubMenuSelection = gSetting_rx_lock;
+                break;
+        #endif
         case MENU_TX_LOCK:
             gSubMenuSelection = gTxVfo->TX_LOCK;
             break;

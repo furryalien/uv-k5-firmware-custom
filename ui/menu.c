@@ -163,6 +163,12 @@ const t_menu_item MenuList[] =
 #ifdef ENABLE_NOAA
     {"SetNWR",      MENU_NOAA_S    },
 #endif
+#ifdef ENABLE_VOX_DELAY
+    {"VoxDly",      MENU_VOX_DELAY     },
+#endif
+#ifdef ENABLE_RX_LOCK
+    {"RxLock",      MENU_RX_LOCK       },
+#endif
 #endif
     // hidden menu items from here on
     // enabled if pressing both the PTT and upper side button at power-on
@@ -464,6 +470,12 @@ const t_sidefunction gSubMenu_SIDEFUNCTIONS[] =
         {"POWER\nHIGH",    ACTION_OPT_POWER_HIGH},
         {"REMOVE\nOFFSET",  ACTION_OPT_REMOVE_OFFSET},
     #endif
+#endif
+#ifdef ENABLE_SPECTRUM_KEY
+    {"SPECTRUM",        ACTION_OPT_SPECTRUM},
+#endif
+#ifdef ENABLE_TX_TOGGLE
+    {"TX\nON/OFF",      ACTION_OPT_TX_TOGGLE},
 #endif
 };
 
@@ -807,8 +819,17 @@ void UI_DisplayMenu(void)
 #ifdef ENABLE_FEAT_F4HWN
         case MENU_SET_TMR:
 #endif
+#ifdef ENABLE_RX_LOCK
+        case MENU_RX_LOCK:
+#endif
             strcpy(String, gSubMenu_OFF_ON[gSubMenuSelection]);
             break;
+
+#ifdef ENABLE_VOX_DELAY
+        case MENU_VOX_DELAY:
+            sprintf(String, "%ums", gVoxDelayTable_10ms[gSubMenuSelection] * 10u);
+            break;
+#endif
 
         case MENU_MEM_CH:
         case MENU_1_CALL:

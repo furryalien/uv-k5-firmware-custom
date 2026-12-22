@@ -127,6 +127,10 @@ enum ACTION_OPT_t {
     ACTION_OPT_REGA_ALARM,
     ACTION_OPT_REGA_TEST,
 #endif
+    // always defined (NOP when compiled out) and appended last, so that the
+    // values of the actions above, which are stored in EEPROM, do not move
+    ACTION_OPT_SPECTRUM,
+    ACTION_OPT_TX_TOGGLE,
     ACTION_OPT_LEN
 };
 

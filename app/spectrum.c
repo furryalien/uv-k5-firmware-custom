@@ -482,6 +482,11 @@ uint16_t GetRssi()
 
 static void ToggleAudio(bool on)
 {
+#ifdef ENABLE_RX_LOCK
+    // when listening starts the target is the peak, or fMeasure in STILL mode
+    if (on && gSetting_rx_lock && RX_freq_check(currentState == STILL ? fMeasure : peak.f) != 0)
+        on = false;
+#endif
     if (on == audioState)
     {
         return;
@@ -733,6 +738,11 @@ static void UpdateCurrentFreqStill(bool inc)
         f -= offset;
     }
     SetF(f);
+#ifdef ENABLE_RX_LOCK
+    // retuning while listening does not go through ToggleRX again
+    if (gSetting_rx_lock && isListening)
+        ToggleAudio(RX_freq_check(f) == 0);
+#endif
     redrawScreen = true;
 }
 

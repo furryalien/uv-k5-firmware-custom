@@ -151,6 +151,12 @@ enum
     #ifdef ENABLE_NOAA
         MENU_NOAA_S,
     #endif
+    #ifdef ENABLE_VOX_DELAY
+        MENU_VOX_DELAY,
+    #endif
+    #ifdef ENABLE_RX_LOCK
+        MENU_RX_LOCK,
+    #endif
 #endif
     MENU_BATCAL,  // battery voltage calibration
     MENU_F1SHRT,

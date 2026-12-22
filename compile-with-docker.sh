@@ -84,6 +84,10 @@ bandscope() {
         ENABLE_FEAT_F4HWN_GMRS_FRS_MURS=1 \
         ENABLE_NOAA=0 \
         ENABLE_FEAT_F4HWN_RESCUE_OPS=0 \
+        ENABLE_VOX_DELAY=0 \
+        ENABLE_SPECTRUM_KEY=0 \
+        ENABLE_TX_TOGGLE=0 \
+        ENABLE_RX_LOCK=0 \
         EDITION_STRING=Bandscope \
         TARGET=f4hwn.bandscope \
         && cp f4hwn.bandscope* compiled-firmware/"
@@ -103,6 +107,10 @@ broadcast() {
         ENABLE_FEAT_F4HWN_GMRS_FRS_MURS=1 \
         ENABLE_NOAA=0 \
         ENABLE_FEAT_F4HWN_RESCUE_OPS=0 \
+        ENABLE_VOX_DELAY=0 \
+        ENABLE_SPECTRUM_KEY=0 \
+        ENABLE_TX_TOGGLE=0 \
+        ENABLE_RX_LOCK=0 \
         EDITION_STRING=Broadcast \
         TARGET=f4hwn.broadcast \
         && cp f4hwn.broadcast* compiled-firmware/"
@@ -128,6 +136,10 @@ basic() {
         ENABLE_FEAT_F4HWN_CTR=0 \
         ENABLE_FEAT_F4HWN_NARROWER=1 \
         ENABLE_FEAT_F4HWN_RESCUE_OPS=0 \
+        ENABLE_VOX_DELAY=0 \
+        ENABLE_SPECTRUM_KEY=0 \
+        ENABLE_TX_TOGGLE=0 \
+        ENABLE_RX_LOCK=0 \
         EDITION_STRING=Basic \
         TARGET=f4hwn.basic \
         && cp f4hwn.basic* compiled-firmware/"
@@ -165,6 +177,10 @@ game() {
         ENABLE_FEAT_F4HWN_GMRS_FRS_MURS=1 \
         ENABLE_NOAA=0 \
         ENABLE_FEAT_F4HWN_RESCUE_OPS=0 \
+        ENABLE_VOX_DELAY=0 \
+        ENABLE_SPECTRUM_KEY=0 \
+        ENABLE_TX_TOGGLE=0 \
+        ENABLE_RX_LOCK=0 \
         EDITION_STRING=Game \
         TARGET=f4hwn.game \
         && cp f4hwn.game* compiled-firmware/"

@@ -45,6 +45,10 @@
 #ifdef ENABLE_REGA
     #include "app/rega.h"
 #endif
+#ifdef ENABLE_SPECTRUM_KEY
+    #include "app/spectrum.h"
+#endif
+#include "driver/system.h"
 
 #if defined(ENABLE_FMRADIO)
 static void ACTION_Scan_FM(bool bRestart);
@@ -57,6 +61,36 @@ inline static void ACTION_1750() { ACTION_AlarmOr1750(true); };
 #endif
 
 inline static void ACTION_ScanRestart() { ACTION_Scan(true); };
+
+#ifdef ENABLE_SPECTRUM_KEY
+static void ACTION_Spectrum(void)
+{   // same as F+5, but available from a side key (F+5 is NOAA on some builds)
+    if (gScreenToDisplay != DISPLAY_MAIN || gCurrentFunction == FUNCTION_TRANSMIT || gScanStateDir != SCAN_OFF)
+        return;
+
+    // on a long press the side key is still down: wait for it, otherwise the
+    // spectrum's own key handler takes it for its SIDE1 (blacklist) or SIDE2 key
+    while (KEYBOARD_Poll() != KEY_INVALID)
+        SYSTEM_DelayMs(10);
+
+    APP_RunSpectrum();
+    gRequestDisplayScreen = DISPLAY_MAIN;
+}
+#endif
+
+#ifdef ENABLE_TX_TOGGLE
+static void ACTION_TxToggle(void)
+{   // persistent TX inhibit, checked in RADIO_PrepareTX
+    gSetting_tx_disable = !gSetting_tx_disable;
+    gRequestSaveSettings = true;
+
+    // low double beep when TX gets disabled, the usual beep when it is enabled
+    if (gSetting_tx_disable)
+        gBeepToPlay = BEEP_500HZ_60MS_DOUBLE_BEEP_OPTIONAL;
+
+    RADIO_SetVfoState(gSetting_tx_disable ? VFO_STATE_TX_DISABLE : VFO_STATE_NORMAL);
+}
+#endif
 
 void (*action_opt_table[])(void) = {
     [ACTION_OPT_NONE] = &FUNCTION_NOP,
@@ -125,6 +159,16 @@ void (*action_opt_table[])(void) = {
 #ifdef ENABLE_REGA
     [ACTION_OPT_REGA_ALARM] = &ACTION_RegaAlarm,
     [ACTION_OPT_REGA_TEST] = &ACTION_RegaTest,
+#endif
+#ifdef ENABLE_SPECTRUM_KEY
+    [ACTION_OPT_SPECTRUM] = &ACTION_Spectrum,
+#else
+    [ACTION_OPT_SPECTRUM] = &FUNCTION_NOP,
+#endif
+#ifdef ENABLE_TX_TOGGLE
+    [ACTION_OPT_TX_TOGGLE] = &ACTION_TxToggle,
+#else
+    [ACTION_OPT_TX_TOGGLE] = &FUNCTION_NOP,
 #endif
 };
 

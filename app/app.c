@@ -510,6 +510,13 @@ void APP_StartListening(FUNCTION_Type_t function)
         return;
 #endif
 
+#ifdef ENABLE_RX_LOCK
+    // keep the speaker closed outside the allowed bands (covers RX, monitor
+    // and scanning: the scanner moves on when its pause delay runs out)
+    if (gSetting_rx_lock && RX_freq_check(gRxVfo->pRX->Frequency) != 0)
+        return;
+#endif
+
 #ifdef ENABLE_FMRADIO
     if (gFmRadioMode)
         BK1080_Init0();
@@ -845,7 +852,11 @@ static void HandleVox(void)
 
     if (gVOX_NoiseDetected) {
         if (g_VOX_Lost)
+#ifdef ENABLE_VOX_DELAY
+            gVoxStopCountdown_10ms = gVoxDelayTable_10ms[gSetting_vox_delay];
+#else
             gVoxStopCountdown_10ms = vox_stop_count_down_10ms;
+#endif
         else if (gVoxStopCountdown_10ms == 0)
             gVOX_NoiseDetected = false;
 

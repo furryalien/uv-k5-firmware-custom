@@ -231,6 +231,13 @@ static void AIRCOPY_Key_MENU(bool bKeyPressed, bool bKeyHeld)
         return;
     }
 
+#ifdef ENABLE_TX_TOGGLE
+    if (gSetting_tx_disable) {   // sending transmits, which the user switched off
+        gBeepToPlay = BEEP_500HZ_60MS_DOUBLE_BEEP_OPTIONAL;
+        return;
+    }
+#endif
+
     gAircopyStep = 1;
     gFSKWriteIndex = 0;
     gAirCopyBlockNumber = 0;

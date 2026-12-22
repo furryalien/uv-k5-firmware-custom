@@ -1,6 +1,7 @@
 
 #include "app/app.h"
 #include "app/chFrScanner.h"
+#include "frequencies.h"
 #include "functions.h"
 #include "misc.h"
 #include "settings.h"
@@ -105,7 +106,12 @@ void CHFRSCANNER_ContinueScanning(void)
 void CHFRSCANNER_ContinueScanning(void)
 {
     if (gCurrentFunction == FUNCTION_INCOMING &&
-        (IS_FREQ_CHANNEL(gNextMrChannel) || gCurrentCodeType == CODE_TYPE_OFF))
+        (IS_FREQ_CHANNEL(gNextMrChannel) || gCurrentCodeType == CODE_TYPE_OFF)
+#ifdef ENABLE_RX_LOCK
+        // a locked frequency would never be listened to: move on instead of stalling on it
+        && !(gSetting_rx_lock && RX_freq_check(gRxVfo->pRX->Frequency) != 0)
+#endif
+        )
     {
         APP_StartListening(gMonitor ? FUNCTION_MONITOR : FUNCTION_RECEIVE);
     }

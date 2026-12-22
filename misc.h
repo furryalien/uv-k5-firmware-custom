@@ -112,6 +112,10 @@ extern const uint16_t        power_save2_10ms;
 #ifdef ENABLE_VOX
     extern const uint16_t    vox_stop_count_down_10ms;
 #endif
+#ifdef ENABLE_VOX_DELAY
+    #define VOX_DELAY_DEFAULT 4 // index of 1000ms, the historical fixed value
+    extern const uint8_t     gVoxDelayTable_10ms[6];
+#endif
 
 extern const uint16_t        NOAA_countdown_10ms;
 extern const uint16_t        NOAA_countdown_2_10ms;
@@ -183,6 +187,15 @@ extern enum BacklightOnRxTx_t gSetting_backlight_on_tx_rx;
     #endif
     extern bool               gSetting_set_tmr;
     extern bool               gSetting_set_ptt_session;
+    #ifdef ENABLE_VOX_DELAY
+        extern uint8_t            gSetting_vox_delay;   // index into gVoxDelayTable_10ms
+    #endif
+    #ifdef ENABLE_TX_TOGGLE
+        extern bool               gSetting_tx_disable;
+    #endif
+    #ifdef ENABLE_RX_LOCK
+        extern bool               gSetting_rx_lock;
+    #endif
     #ifdef ENABLE_FEAT_F4HWN_DEBUG
         extern uint8_t            gDebug;
     #endif

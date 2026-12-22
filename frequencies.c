@@ -285,5 +285,11 @@ int32_t RX_freq_check(const uint32_t Frequency)
     if (Frequency >= BX4819_band1.upper && Frequency < BX4819_band2.lower)
         return -1;
 
+#ifdef ENABLE_RX_LOCK
+    // RxLock: only receive where the F Lock band plan allows transmitting
+    if (gSetting_rx_lock && TX_freq_check(Frequency) != 0)
+        return -1;
+#endif
+
     return 0;   // OK frequency
 }

@@ -47,6 +47,14 @@ ENABLE_SCAN_RANGES              ?= 1
 ENABLE_REGA                     ?= 0
 # Thank you @reppad
 ENABLE_EXTRA_UART_CMD           ?= 0
+# Adjustable VOX hang time (VoxDly menu), needs ENABLE_VOX and ENABLE_FEAT_F4HWN
+ENABLE_VOX_DELAY                ?= 1
+# SPECTRUM side key action (same as F+5), needs ENABLE_SPECTRUM
+ENABLE_SPECTRUM_KEY             ?= 1
+# TX ON/OFF side key action (persistent), needs ENABLE_FEAT_F4HWN
+ENABLE_TX_TOGGLE                ?= 1
+# RxLock menu: only receive where TX is allowed by F Lock, needs ENABLE_FEAT_F4HWN
+ENABLE_RX_LOCK                  ?= 1
 
 # ---- F4HWN MODS ----
 
@@ -97,6 +105,21 @@ endif
 ifeq ($(ENABLE_LTO),1)
 	# can't have LTO and OVERLAY enabled at same time
 	ENABLE_OVERLAY := 0
+endif
+
+ifeq ($(ENABLE_FEAT_F4HWN),0)
+	# these settings are stored in the F4HWN settings block at 0x1FF2
+	ENABLE_VOX_DELAY := 0
+	ENABLE_TX_TOGGLE := 0
+	ENABLE_RX_LOCK   := 0
+endif
+
+ifeq ($(ENABLE_VOX),0)
+	ENABLE_VOX_DELAY := 0
+endif
+
+ifeq ($(ENABLE_SPECTRUM),0)
+	ENABLE_SPECTRUM_KEY := 0
 endif
 
 BSP_DEFINITIONS := $(wildcard hardware/*/*.def)
@@ -506,6 +529,18 @@ ifeq ($(ENABLE_FEAT_F4HWN_DEBUG),1)
 endif
 ifeq ($(ENABLE_EXTRA_UART_CMD),1)
 	CFLAGS  += -DENABLE_EXTRA_UART_CMD
+endif
+ifeq ($(ENABLE_VOX_DELAY),1)
+	CFLAGS  += -DENABLE_VOX_DELAY
+endif
+ifeq ($(ENABLE_SPECTRUM_KEY),1)
+	CFLAGS  += -DENABLE_SPECTRUM_KEY
+endif
+ifeq ($(ENABLE_TX_TOGGLE),1)
+	CFLAGS  += -DENABLE_TX_TOGGLE
+endif
+ifeq ($(ENABLE_RX_LOCK),1)
+	CFLAGS  += -DENABLE_RX_LOCK
 endif
 
 LDFLAGS =

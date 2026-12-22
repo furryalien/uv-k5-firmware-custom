@@ -1111,7 +1111,14 @@ void RADIO_PrepareTX(void)
         // TX frequency not allowed
         State = VFO_STATE_TX_DISABLE;
         gVfoConfigureMode = VFO_CONFIGURE;
-    } else if (SerialConfigInProgress()) {
+    }
+#ifdef ENABLE_TX_TOGGLE
+    else if (gSetting_tx_disable) {
+        // TX switched off by the user (TX ON/OFF side key action)
+        State = VFO_STATE_TX_DISABLE;
+    }
+#endif
+    else if (SerialConfigInProgress()) {
         // TX is disabled or config upload/download in progress
         State = VFO_STATE_TX_DISABLE;
     } else if (gCurrentVfo->BUSY_CHANNEL_LOCK && gCurrentFunction == FUNCTION_RECEIVE) {
