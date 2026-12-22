@@ -4,6 +4,7 @@
 #include "bsp/dp32g030/gpio.h"
 
 #include "flashlight.h"
+#include "misc.h"
 
 #if !defined(ENABLE_FEAT_F4HWN) || defined(ENABLE_FEAT_F4HWN_RESCUE_OPS)
     enum FlashlightMode_t  gFlashLightState;
@@ -54,6 +55,14 @@
                 GPIO_SetBit(&GPIOC->DATA, GPIOC_PIN_FLASHLIGHT);
                 break;
             case FLASHLIGHT_ON:
+#ifdef ENABLE_FLASHLIGHT_MODE
+                if (gSetting_flashlight_simple) {   // FlMode ON/OFF: skip BLINK and SOS
+                    gFlashLightState = FLASHLIGHT_OFF;
+                    GPIO_ClearBit(&GPIOC->DATA, GPIOC_PIN_FLASHLIGHT);
+                    break;
+                }
+#endif
+                // fallthrough
             case FLASHLIGHT_BLINK:
                 gFlashLightState++;
                 break;

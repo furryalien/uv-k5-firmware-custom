@@ -262,6 +262,9 @@ int MENU_GetLimits(uint8_t menu_id, int32_t *pMin, int32_t *pMax)
 #ifdef ENABLE_RX_LOCK
         case MENU_RX_LOCK:
 #endif
+#ifdef ENABLE_FLASHLIGHT_MODE
+        case MENU_FLASHLIGHT_MODE:
+#endif
             //*pMin = 0;
             *pMax = ARRAY_SIZE(gSubMenu_OFF_ON) - 1;
             break;
@@ -987,6 +990,11 @@ void MENU_AcceptSetting(void)
                 gFlagReconfigureVfos = true;
                 break;
         #endif
+        #ifdef ENABLE_FLASHLIGHT_MODE
+            case MENU_FLASHLIGHT_MODE:
+                gSetting_flashlight_simple = gSubMenuSelection;
+                break;
+        #endif
         case MENU_TX_LOCK:
             gTxVfo->TX_LOCK = gSubMenuSelection;
             gRequestSaveChannel       = 1;
@@ -1440,6 +1448,11 @@ void MENU_ShowCurrentSetting(void)
         #ifdef ENABLE_RX_LOCK
             case MENU_RX_LOCK:
                 gSubMenuSelection = gSetting_rx_lock;
+                break;
+        #endif
+        #ifdef ENABLE_FLASHLIGHT_MODE
+            case MENU_FLASHLIGHT_MODE:
+                gSubMenuSelection = gSetting_flashlight_simple;
                 break;
         #endif
         case MENU_TX_LOCK:

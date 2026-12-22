@@ -50,30 +50,32 @@ clean() {
 
 custom() {
     echo "🔧 Compiling Custom..."
-    docker run -v "$FIRMWARE_DIR:/app/compiled-firmware" "$IMAGE_NAME" /bin/bash -c "\
-        rm -f ./compiled-firmware/* && cd /app && make -s \
+    docker run --rm -v "$FIRMWARE_DIR:/app/compiled-firmware" "$IMAGE_NAME" /bin/bash -c "\
+        cd /app && make -s \
         EDITION_STRING=Custom \
         TARGET=f4hwn.custom \
-        && cp f4hwn.custom* compiled-firmware/"
+        && cp f4hwn.custom* compiled-firmware/ \
+        && chown $(id -u):$(id -g) compiled-firmware/*"
 }
 
 standard() {
     echo "📦 Compiling Standard..."
-    docker run -v "$FIRMWARE_DIR:/app/compiled-firmware" "$IMAGE_NAME" /bin/bash -c "\
-        rm -f ./compiled-firmware/* && cd /app && make -s \
+    docker run --rm -v "$FIRMWARE_DIR:/app/compiled-firmware" "$IMAGE_NAME" /bin/bash -c "\
+        cd /app && make -s \
         ENABLE_SPECTRUM=0 \
         ENABLE_FMRADIO=0 \
         ENABLE_AIRCOPY=0 \
         ENABLE_NOAA=0 \
         EDITION_STRING=Standard \
         TARGET=f4hwn.standard \
-        && cp f4hwn.standard* compiled-firmware/"
+        && cp f4hwn.standard* compiled-firmware/ \
+        && chown $(id -u):$(id -g) compiled-firmware/*"
 }
 
 bandscope() {
     echo "📺 Compiling Bandscope..."
-    docker run -v "$FIRMWARE_DIR:/app/compiled-firmware" "$IMAGE_NAME" /bin/bash -c "\
-        rm -f ./compiled-firmware/* && cd /app && make -s \
+    docker run --rm -v "$FIRMWARE_DIR:/app/compiled-firmware" "$IMAGE_NAME" /bin/bash -c "\
+        cd /app && make -s \
         ENABLE_SPECTRUM=1 \
         ENABLE_FMRADIO=0 \
         ENABLE_VOX=0 \
@@ -88,14 +90,18 @@ bandscope() {
         ENABLE_SPECTRUM_KEY=0 \
         ENABLE_TX_TOGGLE=0 \
         ENABLE_RX_LOCK=0 \
+        ENABLE_SAFE_KEYLOCK=0 \
+        ENABLE_VOX_EXIT=0 \
+        ENABLE_CH_SAVE_KEY=0 \
         EDITION_STRING=Bandscope \
         TARGET=f4hwn.bandscope \
-        && cp f4hwn.bandscope* compiled-firmware/"
+        && cp f4hwn.bandscope* compiled-firmware/ \
+        && chown $(id -u):$(id -g) compiled-firmware/*"
 }
 
 broadcast() {
     echo "📻 Compiling Broadcast..."
-    docker run -v "$FIRMWARE_DIR:/app/compiled-firmware" "$IMAGE_NAME" /bin/bash -c "\
+    docker run --rm -v "$FIRMWARE_DIR:/app/compiled-firmware" "$IMAGE_NAME" /bin/bash -c "\
         cd /app && make -s \
         ENABLE_SPECTRUM=0 \
         ENABLE_FMRADIO=1 \
@@ -111,14 +117,18 @@ broadcast() {
         ENABLE_SPECTRUM_KEY=0 \
         ENABLE_TX_TOGGLE=0 \
         ENABLE_RX_LOCK=0 \
+        ENABLE_SAFE_KEYLOCK=0 \
+        ENABLE_VOX_EXIT=0 \
+        ENABLE_CH_SAVE_KEY=0 \
         EDITION_STRING=Broadcast \
         TARGET=f4hwn.broadcast \
-        && cp f4hwn.broadcast* compiled-firmware/"
+        && cp f4hwn.broadcast* compiled-firmware/ \
+        && chown $(id -u):$(id -g) compiled-firmware/*"
 }
 
 basic() {
     echo "☘️ Compiling Basic..."
-    docker run -v "$FIRMWARE_DIR:/app/compiled-firmware" "$IMAGE_NAME" /bin/bash -c "\
+    docker run --rm -v "$FIRMWARE_DIR:/app/compiled-firmware" "$IMAGE_NAME" /bin/bash -c "\
         cd /app && make -s \
         ENABLE_SPECTRUM=1 \
         ENABLE_FMRADIO=1 \
@@ -140,14 +150,18 @@ basic() {
         ENABLE_SPECTRUM_KEY=0 \
         ENABLE_TX_TOGGLE=0 \
         ENABLE_RX_LOCK=0 \
+        ENABLE_SAFE_KEYLOCK=0 \
+        ENABLE_VOX_EXIT=0 \
+        ENABLE_CH_SAVE_KEY=0 \
         EDITION_STRING=Basic \
         TARGET=f4hwn.basic \
-        && cp f4hwn.basic* compiled-firmware/"
+        && cp f4hwn.basic* compiled-firmware/ \
+        && chown $(id -u):$(id -g) compiled-firmware/*"
 }
 
 rescueops() {
     echo "🚨 Compiling RescueOps..."
-    docker run -v "$FIRMWARE_DIR:/app/compiled-firmware" "$IMAGE_NAME" /bin/bash -c "\
+    docker run --rm -v "$FIRMWARE_DIR:/app/compiled-firmware" "$IMAGE_NAME" /bin/bash -c "\
         cd /app && make -s \
         ENABLE_SPECTRUM=0 \
         ENABLE_FMRADIO=0 \
@@ -161,12 +175,13 @@ rescueops() {
         ENABLE_FEAT_F4HWN_RESCUE_OPS=1 \
         EDITION_STRING=RescueOps \
         TARGET=f4hwn.rescueops \
-        && cp f4hwn.rescueops* compiled-firmware/"
+        && cp f4hwn.rescueops* compiled-firmware/ \
+        && chown $(id -u):$(id -g) compiled-firmware/*"
 }
 
 game() {
     echo "🎮 Compiling Game..."
-    docker run -v "$FIRMWARE_DIR:/app/compiled-firmware" "$IMAGE_NAME" /bin/bash -c "\
+    docker run --rm -v "$FIRMWARE_DIR:/app/compiled-firmware" "$IMAGE_NAME" /bin/bash -c "\
         cd /app && make -s \
         ENABLE_SPECTRUM=0 \
         ENABLE_FMRADIO=1 \
@@ -181,9 +196,13 @@ game() {
         ENABLE_SPECTRUM_KEY=0 \
         ENABLE_TX_TOGGLE=0 \
         ENABLE_RX_LOCK=0 \
+        ENABLE_SAFE_KEYLOCK=0 \
+        ENABLE_VOX_EXIT=0 \
+        ENABLE_CH_SAVE_KEY=0 \
         EDITION_STRING=Game \
         TARGET=f4hwn.game \
-        && cp f4hwn.game* compiled-firmware/"
+        && cp f4hwn.game* compiled-firmware/ \
+        && chown $(id -u):$(id -g) compiled-firmware/*"
 }
 
 # ------------------ MENU ------------------

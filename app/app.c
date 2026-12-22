@@ -2062,6 +2062,18 @@ static void ProcessKey(KEY_Code_t Key, bool bKeyPressed, bool bKeyHeld)
                 goto Skip;
             }
 
+#ifdef ENABLE_VOX_EXIT
+            // in a loud place VOX keeps transmitting and the keys only send DTMF:
+            // EXIT (no DTMF character) switches VOX off and ends the transmission
+            if (Key == KEY_EXIT && gEeprom.VOX_SWITCH && !gPttIsPressed) {
+                if (bKeyPressed && !bKeyHeld) {
+                    ACTION_Vox();
+                    GENERIC_Key_PTT(false);
+                }
+                goto Skip;
+            }
+#endif
+
             if (Key == KEY_SIDE2) { // transmit 1750Hz tone
                 Code = 0xFE;
             }

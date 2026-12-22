@@ -169,6 +169,9 @@ const t_menu_item MenuList[] =
 #ifdef ENABLE_RX_LOCK
     {"RxLock",      MENU_RX_LOCK       },
 #endif
+#ifdef ENABLE_FLASHLIGHT_MODE
+    {"FlMode",      MENU_FLASHLIGHT_MODE },
+#endif
 #endif
     // hidden menu items from here on
     // enabled if pressing both the PTT and upper side button at power-on
@@ -476,6 +479,9 @@ const t_sidefunction gSubMenu_SIDEFUNCTIONS[] =
 #endif
 #ifdef ENABLE_TX_TOGGLE
     {"TX\nON/OFF",      ACTION_OPT_TX_TOGGLE},
+#endif
+#ifdef ENABLE_CH_SAVE_KEY
+    {"CH SAVE",         ACTION_OPT_CH_SAVE},
 #endif
 };
 
@@ -828,6 +834,12 @@ void UI_DisplayMenu(void)
 #ifdef ENABLE_VOX_DELAY
         case MENU_VOX_DELAY:
             sprintf(String, "%ums", gVoxDelayTable_10ms[gSubMenuSelection] * 10u);
+            break;
+#endif
+
+#ifdef ENABLE_FLASHLIGHT_MODE
+        case MENU_FLASHLIGHT_MODE:
+            strcpy(String, gSubMenuSelection ? "ON/OFF" : "ALL");
             break;
 #endif
 

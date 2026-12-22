@@ -157,6 +157,9 @@ enum
     #ifdef ENABLE_RX_LOCK
         MENU_RX_LOCK,
     #endif
+    #ifdef ENABLE_FLASHLIGHT_MODE
+        MENU_FLASHLIGHT_MODE,
+    #endif
 #endif
     MENU_BATCAL,  // battery voltage calibration
     MENU_F1SHRT,

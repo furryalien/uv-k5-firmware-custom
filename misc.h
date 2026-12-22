@@ -196,6 +196,9 @@ extern enum BacklightOnRxTx_t gSetting_backlight_on_tx_rx;
     #ifdef ENABLE_RX_LOCK
         extern bool               gSetting_rx_lock;
     #endif
+    #ifdef ENABLE_FLASHLIGHT_MODE
+        extern bool               gSetting_flashlight_simple;   // ON/OFF only, no BLINK/SOS
+    #endif
     #ifdef ENABLE_FEAT_F4HWN_DEBUG
         extern uint8_t            gDebug;
     #endif

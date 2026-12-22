@@ -143,6 +143,9 @@ enum BacklightOnRxTx_t gSetting_backlight_on_tx_rx;
     #ifdef ENABLE_RX_LOCK
         bool          gSetting_rx_lock = false;
     #endif
+    #ifdef ENABLE_FLASHLIGHT_MODE
+        bool          gSetting_flashlight_simple = false;
+    #endif
     #ifdef ENABLE_FEAT_F4HWN_DEBUG
         uint8_t       gDebug;
     #endif

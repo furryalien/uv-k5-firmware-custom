@@ -393,23 +393,28 @@ void SETTINGS_InitEEPROM(void)
         // Be aware, Data[3] is use by Spectrum
         // Warning
 
+#ifdef ENABLE_SETTINGS_1FF2
         // 0x1FF2 (opaque to the CHIRP driver):
-        //   bits 0-2 VOX hang time index + 1 (0 and 7, i.e. blank 0x00/0xFF, mean default)
-        //   bits 3-4 TX disabled when == 0b01
-        //   bits 5-6 RX lock on when == 0b01
-        //   bit  7   reserved
-        // two-bit flags so that both 0x00 and 0xFF decode as "off"
-#ifdef ENABLE_VOX_DELAY
+        //   bits 6-7 01 = byte in use; anything else (blank 0x00 / 0xFF) = all defaults
+        //   bits 0-2 VOX hang time index (6, 7 = default)
+        //   bit  3   TX disabled
+        //   bit  4   RX lock
+        //   bit  5   flashlight ON/OFF only
         {
-            const uint8_t vox = Data[2] & 0x07;
-            gSetting_vox_delay = (vox >= 1 && vox <= ARRAY_SIZE(gVoxDelayTable_10ms)) ? vox - 1 : VOX_DELAY_DEFAULT;
+            const uint8_t ext = ((Data[2] & 0xC0) == 0x40) ? Data[2] : SETTINGS_1FF2_DEFAULT;
+    #ifdef ENABLE_VOX_DELAY
+            gSetting_vox_delay = ((ext & 0x07) < ARRAY_SIZE(gVoxDelayTable_10ms)) ? (ext & 0x07) : VOX_DELAY_DEFAULT;
+    #endif
+    #ifdef ENABLE_TX_TOGGLE
+            gSetting_tx_disable = (ext >> 3) & 1;
+    #endif
+    #ifdef ENABLE_RX_LOCK
+            gSetting_rx_lock = (ext >> 4) & 1;
+    #endif
+    #ifdef ENABLE_FLASHLIGHT_MODE
+            gSetting_flashlight_simple = (ext >> 5) & 1;
+    #endif
         }
-#endif
-#ifdef ENABLE_TX_TOGGLE
-        gSetting_tx_disable = ((Data[2] >> 3) & 0x03) == 0x01;
-#endif
-#ifdef ENABLE_RX_LOCK
-        gSetting_rx_lock = ((Data[2] >> 5) & 0x03) == 0x01;
 #endif
 
         // And set special session settings for actions
@@ -841,15 +846,23 @@ void SETTINGS_SaveSettings(void)
     State[6] = ((gSetting_set_tot << 4) | (gSetting_set_eot & 0x0F));
     State[7] = ((gSetting_set_pwr << 4) | (gSetting_set_ptt & 0x0F));
 
-    // only touch the bits of features compiled in, see SETTINGS_InitEEPROM
-#ifdef ENABLE_VOX_DELAY
-    State[2] = (State[2] & ~0x07) | ((gSetting_vox_delay + 1) & 0x07);
-#endif
-#ifdef ENABLE_TX_TOGGLE
-    State[2] = (State[2] & ~0x18) | (gSetting_tx_disable ? 0x08 : 0x00);
-#endif
-#ifdef ENABLE_RX_LOCK
-    State[2] = (State[2] & ~0x60) | (gSetting_rx_lock ? 0x20 : 0x00);
+#ifdef ENABLE_SETTINGS_1FF2
+    {   // only touch the bits of features compiled in, see SETTINGS_InitEEPROM
+        uint8_t ext = ((State[2] & 0xC0) == 0x40) ? State[2] : SETTINGS_1FF2_DEFAULT;
+    #ifdef ENABLE_VOX_DELAY
+        ext = (ext & ~0x07) | gSetting_vox_delay;
+    #endif
+    #ifdef ENABLE_TX_TOGGLE
+        ext = (ext & ~0x08) | (gSetting_tx_disable << 3);
+    #endif
+    #ifdef ENABLE_RX_LOCK
+        ext = (ext & ~0x10) | (gSetting_rx_lock << 4);
+    #endif
+    #ifdef ENABLE_FLASHLIGHT_MODE
+        ext = (ext & ~0x20) | (gSetting_flashlight_simple << 5);
+    #endif
+        State[2] = ext;
+    }
 #endif
 
     gEeprom.KEY_LOCK_PTT = gSetting_set_lck;

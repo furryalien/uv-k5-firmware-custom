@@ -41,6 +41,7 @@
 #include "misc.h"
 #include "settings.h"
 #include "ui/inputbox.h"
+#include "ui/menu.h"
 #include "ui/ui.h"
 #ifdef ENABLE_REGA
     #include "app/rega.h"
@@ -75,6 +76,26 @@ static void ACTION_Spectrum(void)
 
     APP_RunSpectrum();
     gRequestDisplayScreen = DISPLAY_MAIN;
+}
+#endif
+
+#ifdef ENABLE_CH_SAVE_KEY
+static void ACTION_ChSave(void)
+{   // open ChSave on the current VFO, like M long does on the stock firmware
+    if (gScreenToDisplay != DISPLAY_MAIN || gCurrentFunction == FUNCTION_TRANSMIT || gScanStateDir != SCAN_OFF)
+        return;
+#ifdef ENABLE_FEAT_F4HWN_RESCUE_OPS
+    if (gEeprom.MENU_LOCK)
+        return;
+#endif
+
+    GUI_SelectNextDisplay(DISPLAY_MENU);    // must come first, it leaves the sub menu
+    gMenuCursor         = UI_MENU_GetMenuIdx(MENU_MEM_CH);
+    gIsInSubMenu        = true;
+    gAskForConfirmation = 0;
+    gInputBoxIndex      = 0;
+    edit_index          = -1;
+    gFlagRefreshSetting = true;             // loads the current channel number
 }
 #endif
 
@@ -169,6 +190,11 @@ void (*action_opt_table[])(void) = {
     [ACTION_OPT_TX_TOGGLE] = &ACTION_TxToggle,
 #else
     [ACTION_OPT_TX_TOGGLE] = &FUNCTION_NOP,
+#endif
+#ifdef ENABLE_CH_SAVE_KEY
+    [ACTION_OPT_CH_SAVE] = &ACTION_ChSave,
+#else
+    [ACTION_OPT_CH_SAVE] = &FUNCTION_NOP,
 #endif
 };
 
@@ -394,6 +420,34 @@ void ACTION_Handle(KEY_Code_t Key, bool bKeyPressed, bool bKeyHeld)
     }
 
     // held or released after short press beyond this point
+
+#ifdef ENABLE_SAFE_KEYLOCK
+    {   // side keys and M long pass the keypad lock: only let harmless actions through,
+        // so that a bump in a holster does not start a scan, switch VFO, disable TX, ...
+        static_assert(ACTION_OPT_LEN <= 32);
+        const uint32_t allowedWhenLocked = 1u << ACTION_OPT_NONE
+            | 1u << ACTION_OPT_FLASHLIGHT
+            | 1u << ACTION_OPT_MONITOR
+            | 1u << ACTION_OPT_ALARM
+            | 1u << ACTION_OPT_KEYLOCK
+            | 1u << ACTION_OPT_BLMIN_TMP_OFF
+    #ifdef ENABLE_FEAT_F4HWN
+            | 1u << ACTION_OPT_BACKLIGHT
+            | 1u << ACTION_OPT_MUTE
+    #endif
+    #ifdef ENABLE_REGA
+            | 1u << ACTION_OPT_REGA_ALARM
+    #endif
+            ;
+
+        if (gEeprom.KEY_LOCK && !((allowedWhenLocked >> funcShort) & 1u)) {
+            gBeepToPlay    = BEEP_500HZ_60MS_DOUBLE_BEEP_OPTIONAL;
+            gKeypadLocked  = 4;      // show "locked" for 2 seconds
+            gUpdateDisplay = true;
+            return;
+        }
+    }
+#endif
 
     action_opt_table[funcShort]();
 }

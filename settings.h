@@ -96,6 +96,12 @@ enum {
     OUTPUT_POWER_HIGH
 };
 
+// settings byte 0x1FF2, see SETTINGS_InitEEPROM
+#if defined(ENABLE_VOX_DELAY) || defined(ENABLE_TX_TOGGLE) || defined(ENABLE_RX_LOCK) || defined(ENABLE_FLASHLIGHT_MODE)
+    #define ENABLE_SETTINGS_1FF2
+    #define SETTINGS_1FF2_DEFAULT 0x47  // in use, VOX hang time default, all flags off
+#endif
+
 enum ACTION_OPT_t {
     ACTION_OPT_NONE = 0,
     ACTION_OPT_FLASHLIGHT,
@@ -131,6 +137,7 @@ enum ACTION_OPT_t {
     // values of the actions above, which are stored in EEPROM, do not move
     ACTION_OPT_SPECTRUM,
     ACTION_OPT_TX_TOGGLE,
+    ACTION_OPT_CH_SAVE,
     ACTION_OPT_LEN
 };
 

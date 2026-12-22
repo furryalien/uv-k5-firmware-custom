@@ -55,6 +55,16 @@ ENABLE_SPECTRUM_KEY             ?= 1
 ENABLE_TX_TOGGLE                ?= 1
 # RxLock menu: only receive where TX is allowed by F Lock, needs ENABLE_FEAT_F4HWN
 ENABLE_RX_LOCK                  ?= 1
+# With the keypad locked, side keys and M long only run harmless actions
+# (flashlight, monitor, alarm, lock, backlight, mute)
+ENABLE_SAFE_KEYLOCK             ?= 1
+# EXIT during a VOX transmission switches VOX off and ends the transmission
+ENABLE_VOX_EXIT                 ?= 1
+# CH SAVE side key action: opens ChSave, needs ENABLE_FEAT_F4HWN
+ENABLE_CH_SAVE_KEY              ?= 1
+# FlMode menu: flashlight cycles ON/OFF only, or also BLINK/SOS. Only builds
+# with the blink/SOS modes, i.e. ENABLE_FEAT_F4HWN_RESCUE_OPS
+ENABLE_FLASHLIGHT_MODE          ?= 1
 
 # ---- F4HWN MODS ----
 
@@ -112,10 +122,17 @@ ifeq ($(ENABLE_FEAT_F4HWN),0)
 	ENABLE_VOX_DELAY := 0
 	ENABLE_TX_TOGGLE := 0
 	ENABLE_RX_LOCK   := 0
+	ENABLE_CH_SAVE_KEY := 0
+	ENABLE_FLASHLIGHT_MODE := 0
 endif
 
 ifeq ($(ENABLE_VOX),0)
 	ENABLE_VOX_DELAY := 0
+	ENABLE_VOX_EXIT  := 0
+endif
+
+ifneq ($(ENABLE_FLASHLIGHT)$(ENABLE_FEAT_F4HWN_RESCUE_OPS),11)
+	ENABLE_FLASHLIGHT_MODE := 0
 endif
 
 ifeq ($(ENABLE_SPECTRUM),0)
@@ -541,6 +558,18 @@ ifeq ($(ENABLE_TX_TOGGLE),1)
 endif
 ifeq ($(ENABLE_RX_LOCK),1)
 	CFLAGS  += -DENABLE_RX_LOCK
+endif
+ifeq ($(ENABLE_SAFE_KEYLOCK),1)
+	CFLAGS  += -DENABLE_SAFE_KEYLOCK
+endif
+ifeq ($(ENABLE_VOX_EXIT),1)
+	CFLAGS  += -DENABLE_VOX_EXIT
+endif
+ifeq ($(ENABLE_CH_SAVE_KEY),1)
+	CFLAGS  += -DENABLE_CH_SAVE_KEY
+endif
+ifeq ($(ENABLE_FLASHLIGHT_MODE),1)
+	CFLAGS  += -DENABLE_FLASHLIGHT_MODE
 endif
 
 LDFLAGS =
