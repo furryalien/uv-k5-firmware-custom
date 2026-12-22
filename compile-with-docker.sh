@@ -93,6 +93,8 @@ bandscope() {
         ENABLE_SAFE_KEYLOCK=0 \
         ENABLE_VOX_EXIT=0 \
         ENABLE_CH_SAVE_KEY=0 \
+        ENABLE_CSS_SCAN_KEEP_VFO=0 \
+        ENABLE_SPECTRUM_8_33_STEP=0 \
         EDITION_STRING=Bandscope \
         TARGET=f4hwn.bandscope \
         && cp f4hwn.bandscope* compiled-firmware/ \
@@ -120,6 +122,8 @@ broadcast() {
         ENABLE_SAFE_KEYLOCK=0 \
         ENABLE_VOX_EXIT=0 \
         ENABLE_CH_SAVE_KEY=0 \
+        ENABLE_CSS_SCAN_KEEP_VFO=0 \
+        ENABLE_SPECTRUM_8_33_STEP=0 \
         EDITION_STRING=Broadcast \
         TARGET=f4hwn.broadcast \
         && cp f4hwn.broadcast* compiled-firmware/ \
@@ -153,6 +157,8 @@ basic() {
         ENABLE_SAFE_KEYLOCK=0 \
         ENABLE_VOX_EXIT=0 \
         ENABLE_CH_SAVE_KEY=0 \
+        ENABLE_CSS_SCAN_KEEP_VFO=0 \
+        ENABLE_SPECTRUM_8_33_STEP=0 \
         EDITION_STRING=Basic \
         TARGET=f4hwn.basic \
         && cp f4hwn.basic* compiled-firmware/ \
@@ -199,6 +205,8 @@ game() {
         ENABLE_SAFE_KEYLOCK=0 \
         ENABLE_VOX_EXIT=0 \
         ENABLE_CH_SAVE_KEY=0 \
+        ENABLE_CSS_SCAN_KEEP_VFO=0 \
+        ENABLE_SPECTRUM_8_33_STEP=0 \
         EDITION_STRING=Game \
         TARGET=f4hwn.game \
         && cp f4hwn.game* compiled-firmware/ \

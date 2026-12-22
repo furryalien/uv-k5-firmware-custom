@@ -19,6 +19,7 @@
 
 #include "app/chFrScanner.h"
 #include "app/dtmf.h"
+#include "app/scanner.h"
 #ifdef ENABLE_FMRADIO
     #include "app/fm.h"
 #endif
@@ -86,6 +87,10 @@ void GUI_SelectNextDisplay(GUI_DisplayType_t Display)
 
         gInputBoxIndex       = 0;
         gIsInSubMenu         = false;
+#ifdef ENABLE_CSS_SCAN_KEEP_VFO
+        if (gCssBackgroundScan)
+            SCANNER_RestoreVfo();   // leaving the menu during an RxCTCS/RxDCS scan
+#endif
         gCssBackgroundScan   = false;
         gScanStateDir        = SCAN_OFF;
         #ifdef ENABLE_FMRADIO

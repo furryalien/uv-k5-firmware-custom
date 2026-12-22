@@ -14,6 +14,8 @@
  *     limitations under the License.
  */
 
+#include <stddef.h>
+
 #include "app/app.h"
 #include "app/dtmf.h"
 #include "app/generic.h"
@@ -30,6 +32,16 @@
 
 DCS_CodeType_t    gScanCssResultType;
 uint8_t           gScanCssResultCode;
+
+#ifdef ENABLE_CSS_SCAN_KEEP_VFO
+// SCANNER_Start resets the VFO (no tones, default power...) so that any
+// tone is heard. Keep the VFO as it was, so that ending the scan, or taking
+// the found code in the RxCTCS/RxDCS menu, does not lose the TX tone or a
+// power change that is not saved yet (egzumer #574, #578)
+static VFO_Info_t  scanVfoBackup;
+static VFO_Info_t *pScanVfoBackup;   // VFO to restore, NULL if none
+#endif
+
 bool              gScanSingleFrequency; // scan CTCSS/DCS codes for current frequency
 SCAN_SaveState_t  gScannerSaveState;
 uint8_t           gScanChannel;
@@ -225,6 +237,9 @@ static void SCANNER_Key_MENU(bool bKeyPressed, bool bKeyHeld)
             gRequestDisplayScreen = DISPLAY_SCANNER;
             gRequestSaveChannel = 2;
             gScannerSaveState = SCAN_SAVE_NO_PROMPT;
+#ifdef ENABLE_CSS_SCAN_KEEP_VFO
+            pScanVfoBackup = NULL;  // the new settings are kept: reloaded from EEPROM on stop
+#endif
             break;
 
         default:
@@ -296,6 +311,20 @@ void SCANNER_ProcessKeys(KEY_Code_t Key, bool bKeyPressed, bool bKeyHeld)
     }
 }
 
+#ifdef ENABLE_CSS_SCAN_KEEP_VFO
+bool SCANNER_RestoreVfo(void)
+{
+    if (pScanVfoBackup == NULL)
+        return false;
+
+    BK4819_StopScan();
+    *pScanVfoBackup      = scanVfoBackup;   // pRX/pTX point inside the struct: same VFO, still valid
+    pScanVfoBackup       = NULL;
+    gFlagReconfigureVfos = true;
+    return true;
+}
+#endif
+
 void SCANNER_Start(bool singleFreq)
 {
     gScanSingleFrequency = singleFreq;
@@ -311,6 +340,13 @@ void SCANNER_Start(bool singleFreq)
 #ifdef ENABLE_NOAA
     if (IS_NOAA_CHANNEL(gRxVfo->CHANNEL_SAVE))
         gRxVfo->CHANNEL_SAVE = FREQ_CHANNEL_FIRST + BAND6_400MHz;
+#endif
+
+#ifdef ENABLE_CSS_SCAN_KEEP_VFO
+    if (pScanVfoBackup == NULL) {   // not on a restart (STAR), the VFO is reset by then
+        scanVfoBackup  = *gRxVfo;
+        pScanVfoBackup = gRxVfo;
+    }
 #endif
 
     uint8_t  backupStep      = gRxVfo->STEP_SETTING;
@@ -372,8 +408,13 @@ void SCANNER_Stop(void)
 {
     if(SCANNER_IsScanning()) {
         gEeprom.CROSS_BAND_RX_TX = gBackup_CROSS_BAND_RX_TX;
-        gVfoConfigureMode        = VFO_CONFIGURE_RELOAD;
-        gFlagResetVfos           = true;
+#ifdef ENABLE_CSS_SCAN_KEEP_VFO
+        if (!SCANNER_RestoreVfo())
+#endif
+        {
+            gVfoConfigureMode    = VFO_CONFIGURE_RELOAD;
+            gFlagResetVfos       = true;
+        }
         gUpdateStatus            = true;
         gCssBackgroundScan       = false;
         gScanUseCssResult        = false;
@@ -485,6 +526,9 @@ void SCANNER_TimeSlice10ms(void)
 
             if(gCssBackgroundScan) {
                 gCssBackgroundScan = false;
+#ifdef ENABLE_CSS_SCAN_KEEP_VFO
+                SCANNER_RestoreVfo();   // accepting the code must only change the RX code
+#endif
                 if(gScanUseCssResult)
                     MENU_CssScanFound();
             }
@@ -495,6 +539,10 @@ void SCANNER_TimeSlice10ms(void)
             break;
         }
         default:
+#ifdef ENABLE_CSS_SCAN_KEEP_VFO
+            if (gCssBackgroundScan)
+                SCANNER_RestoreVfo();   // the scan failed (timed out)
+#endif
             gCssBackgroundScan = false;
             break;
     }

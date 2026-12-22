@@ -60,6 +60,10 @@ ENABLE_RX_LOCK                  ?= 1
 ENABLE_SAFE_KEYLOCK             ?= 1
 # EXIT during a VOX transmission switches VOX off and ends the transmission
 ENABLE_VOX_EXIT                 ?= 1
+# Bug fix: CTCSS/DCS code scan no longer loses the TX tone or an unsaved power change
+ENABLE_CSS_SCAN_KEEP_VFO        ?= 1
+# Bug fix: 8.33kHz spectrum steps follow the airband channels (25kHz / 3)
+ENABLE_SPECTRUM_8_33_STEP       ?= 1
 # CH SAVE side key action: opens ChSave, needs ENABLE_FEAT_F4HWN
 ENABLE_CH_SAVE_KEY              ?= 1
 # FlMode menu: flashlight cycles ON/OFF only, or also BLINK/SOS. Only builds
@@ -115,6 +119,11 @@ endif
 ifeq ($(ENABLE_LTO),1)
 	# can't have LTO and OVERLAY enabled at same time
 	ENABLE_OVERLAY := 0
+endif
+
+ifeq ($(ENABLE_FEAT_F4HWN),0)
+    # the F4HWN code is used throughout without ENABLE_FEAT_F4HWN guards
+    $(error ENABLE_FEAT_F4HWN=0 is not supported by this firmware)
 endif
 
 ifeq ($(ENABLE_FEAT_F4HWN),0)
@@ -568,6 +577,12 @@ endif
 ifeq ($(ENABLE_CH_SAVE_KEY),1)
 	CFLAGS  += -DENABLE_CH_SAVE_KEY
 endif
+ifeq ($(ENABLE_CSS_SCAN_KEEP_VFO),1)
+	CFLAGS  += -DENABLE_CSS_SCAN_KEEP_VFO
+endif
+ifeq ($(ENABLE_SPECTRUM_8_33_STEP),1)
+	CFLAGS  += -DENABLE_SPECTRUM_8_33_STEP
+endif
 ifeq ($(ENABLE_FLASHLIGHT_MODE),1)
 	CFLAGS  += -DENABLE_FLASHLIGHT_MODE
 endif
@@ -652,6 +667,9 @@ bsp/dp32g030/%.h: hardware/dp32g030/%.def
 
 clean:
 	$(RM) $(call FixPath, $(TARGET).bin $(TARGET).packed.bin $(TARGET) $(OBJS) $(DEPS))
+	# also the objects of features this configuration leaves out: flags are not
+	# dependencies, so a stale app/spectrum.o etc. would be linked into the next build
+	$(RM) $(call FixPath, $(wildcard *.o *.d app/*.o app/*.d driver/*.o driver/*.d helper/*.o helper/*.d ui/*.o ui/*.d external/printf/*.o external/printf/*.d))
 
 doxygen:
 	doxygen

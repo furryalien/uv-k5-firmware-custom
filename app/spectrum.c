@@ -403,6 +403,17 @@ bool IsCenterMode() { return settings.scanStepIndex < S_STEP_2_5kHz; }
 // scan step in 0.01khz
 uint16_t GetScanStep() { return scanStepValues[settings.scanStepIndex]; }
 
+// 8.33kHz is really 25kHz / 3: steps of 833, 833, 834 stay on the airband
+// channels, where a fixed 833 drifts 10Hz further off every 25kHz
+static uint32_t StepsToSpan(uint32_t steps, uint16_t step)
+{
+#ifdef ENABLE_SPECTRUM_8_33_STEP
+    return steps * step + (step == 833 ? steps / 3 : 0);
+#else
+    return steps * step;
+#endif
+}
+
 uint16_t GetStepsCount()
 {
 #ifdef ENABLE_SCAN_RANGES
@@ -410,6 +421,10 @@ uint16_t GetStepsCount()
     {
         uint32_t range = gScanRangeStop - gScanRangeStart;
         uint16_t step = GetScanStep();
+#ifdef ENABLE_SPECTRUM_8_33_STEP
+        if (step == 833)
+            return (range * 3 / 2500) + 1;  // see StepsToSpan
+#endif
         return (range / step) + 1;  // +1 to include up limit
     }
 #endif
@@ -421,13 +436,13 @@ static uint16_t GetStepsCountDisplay()
 {
     if (gScanRangeStart)
     {
-        return (gScanRangeStop - gScanRangeStart) / GetScanStep();
+        return GetStepsCount() - 1;
     }
     return GetStepsCount();
 }
 #endif
 
-uint32_t GetBW() { return GetStepsCount() * GetScanStep(); }
+uint32_t GetBW() { return StepsToSpan(GetStepsCount(), GetScanStep()); }
 uint32_t GetFStart()
 {
     return IsCenterMode() ? currentFreq - (GetBW() >> 1) : currentFreq;
@@ -1592,6 +1607,10 @@ static void NextScanStep()
     ++peak.t;
     ++scanInfo.i;
     scanInfo.f += scanInfo.scanStep;
+#ifdef ENABLE_SPECTRUM_8_33_STEP
+    if (scanInfo.scanStep == 833 && scanInfo.i % 3 == 0)
+        scanInfo.f++;   // see StepsToSpan
+#endif
 }
 
 static void UpdateScan()
@@ -1792,7 +1811,7 @@ void APP_RunSpectrum()
     else {
 #endif
         currentFreq = initialFreq = gTxVfo->pRX->Frequency -
-                                    ((GetStepsCount() / 2) * GetScanStep());
+                                    StepsToSpan(GetStepsCount() / 2, GetScanStep());
         #ifdef ENABLE_FEAT_F4HWN_RESUME_STATE
             gEeprom.CURRENT_STATE = 4;
         #endif

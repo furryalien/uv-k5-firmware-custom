@@ -103,6 +103,9 @@ void MENU_CssScanFound(void)
 void MENU_StopCssScan(void)
 {
     gCssBackgroundScan = false;
+#ifdef ENABLE_CSS_SCAN_KEEP_VFO
+    SCANNER_RestoreVfo();
+#endif
 
 #ifdef ENABLE_VOICE
     gAnotherVoiceID       = VOICE_ID_SCANNING_STOP;
