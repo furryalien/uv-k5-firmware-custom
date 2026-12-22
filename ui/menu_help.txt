@@ -1,0 +1,95 @@
+# On-radio help, one line per menu item: MENU_ID: text
+#
+# Shown by pressing * on a menu item (see ui/menu_help.c). After editing, run
+#     python3 utils/gen_menu_help.py
+# and commit the regenerated ui/menu_help_data.c. The generator wraps each text
+# to the screen (18 characters, 6 lines) and fails if one does not fit.
+# Keep it short: what the setting does and its units. The manual has the rest.
+
+MENU_STEP: Frequency step for UP/DOWN and for scanning in VFO mode.
+MENU_TXP: TX power of this channel or VFO. USER is the level set in SetPwr.
+MENU_R_DCS: DCS code a signal needs to open the speaker. N normal, I inverted. Press * while editing to scan it.
+MENU_R_CTCS: CTCSS tone a signal needs to open the speaker. OFF: none. Press * while editing to scan it.
+MENU_T_DCS: DCS code sent with your transmission. N normal, I inverted. OFF: none.
+MENU_T_CTCS: CTCSS tone sent with your transmission, e.g. to open a repeater. OFF: none.
+MENU_SFT_D: Repeater shift: TX on the RX frequency + or - TxOffs. OFF: simplex.
+MENU_OFFSET: Repeater offset in MHz between the RX and TX frequency, see TxODir.
+MENU_W_N: Channel bandwidth: WIDE 25kHz or NARROW, see SetNFM.
+MENU_BCL: Busy channel lockout: ON blocks TX while a signal is received.
+MENU_COMPAND: Compander (noise reduction) on TX, RX or both. The other radio must use it too.
+MENU_AM: Demodulation: FM, AM or USB.
+MENU_TX_LOCK: ON: no TX on this channel outside the F Lock band plan. OFF: allow TX here anyway.
+MENU_S_ADD1: Add this channel to scan list 1.
+MENU_S_ADD2: Add this channel to scan list 2.
+MENU_S_ADD3: Add this channel to scan list 3.
+MENU_MEM_CH: Save the current VFO settings to a memory channel.
+MENU_DEL_CH: Delete a memory channel.
+MENU_MEM_NAME: Give a memory channel a name of up to 10 characters.
+MENU_S_LIST: Scan list a channel scan uses: list 1, 2 or 3, lists 1+2+3, or ALL channels.
+MENU_SLIST1: Browse the channels in scan list 1.
+MENU_SLIST2: Browse the channels in scan list 2.
+MENU_SLIST3: Browse the channels in scan list 3.
+MENU_SC_REV: Scan resume: STOP on a signal, CARRIER goes on when it ends plus a delay, TIMEOUT after a set time.
+MENU_F1SHRT: Action of a short press on the upper side key.
+MENU_F1LONG: Action of a long press on the upper side key.
+MENU_F2SHRT: Action of a short press on the lower side key.
+MENU_F2LONG: Action of a long press on the lower side key.
+MENU_MLONG: Action of a long press on the MENU key.
+MENU_AUTOLK: Lock the keypad by itself after this idle time. OFF: never.
+MENU_TOT: TX time-out: the transmission stops after this time.
+MENU_SAVE: Battery saver: RX duty cycle 1:N when idle. Higher saves more but can miss the start of a call.
+MENU_BAT_TXT: Battery text next to the icon: none, voltage or percent.
+MENU_MIC: Microphone gain.
+MENU_MIC_BAR: Show the mic level bar while transmitting.
+MENU_MDF: Main screen for channels: frequency, channel number, name, or name and frequency.
+MENU_PONMSG: Power-on: ALL (screen and beep), SOUND (beep only), MESSAGE, VOLTAGE or NONE.
+MENU_ABR: Backlight time after a key press, in 5s steps. ON: always on. OFF: always off.
+MENU_ABR_MIN: Backlight brightness when dimmed.
+MENU_ABR_MAX: Backlight brightness when lit.
+MENU_ABR_ON_TX_RX: Light the backlight when transmitting, receiving or both.
+MENU_BEEP: Beep on key presses.
+MENU_VOICE: Voice prompts: off, Chinese or English.
+MENU_ROGER: End of transmission tone: a ROGER beep or an MDC data burst.
+MENU_STE: Squelch tail elimination: removes the noise burst at the end of a call. Both radios need it.
+MENU_RP_STE: Repeater squelch tail elimination, in 100ms steps. OFF: disabled.
+MENU_1_CALL: Channel recalled by F+9 (one key call).
+MENU_AL_MOD: Alarm: SITE sounds on the radio only, TONE also transmits it.
+MENU_ANI_ID: Your DTMF ID for DTMF calling.
+MENU_UPCODE: DTMF code sent at the start of TX when PTT ID uses it.
+MENU_DWCODE: DTMF code sent at the end of TX when PTT ID uses it.
+MENU_PTT_ID: Send the DTMF UP and/or DOWN code at the start/end of TX, or Apollo Quindar tones.
+MENU_D_ST: Hear the DTMF tones you send (side tone).
+MENU_D_RSP: Response to a DTMF call: nothing, ring, auto reply, or both.
+MENU_D_HOLD: Time a DTMF call stays open, in seconds.
+MENU_D_PRE: DTMF preload: delay before sending DTMF, in 10ms steps.
+MENU_D_DCD: Decode DTMF calls addressed to you.
+MENU_D_LIST: DTMF contacts.
+MENU_D_LIVE_DEC: Show received DTMF digits on the screen.
+MENU_VOX: VOX transmits when you speak. 1-10 sets the sensitivity, OFF disables it.
+MENU_VOL: Firmware name and version.
+MENU_TDR: MAIN ONLY, DUAL RX RESPOND (TX where heard), CROSS BAND (TX main, RX other), MAIN TX DUAL RX.
+MENU_SQL: Squelch 0-9: higher needs a stronger signal to open the speaker. 0: always open.
+MENU_SET_PWR: Output power of the USER level in the Power menu, from under 20mW to 5W.
+MENU_SET_PTT: PTT: CLASSIC hold to talk, ONEPUSH press once to start and again to stop.
+MENU_SET_TOT: Warning as the TX time-out nears: sound, visual (backlight blink) or both.
+MENU_SET_EOT: Alert when a received transmission ends: sound, visual (LED blink) or both.
+MENU_SET_CTR: Display contrast.
+MENU_SET_INV: Invert the display.
+MENU_SET_LCK: The keypad lock covers the KEYS only, or the KEYS and PTT.
+MENU_SET_MET: S-meter style: TINY or CLASSIC.
+MENU_SET_GUI: Main screen style: TINY or CLASSIC.
+MENU_SET_TMR: Show the duration of the current TX or RX.
+MENU_SET_OFF: Sleep mode after this long without activity. OFF: never.
+MENU_SET_NFM: Bandwidth used by NARROW: NARROW 12.5kHz or NARROWER 6.25kHz.
+MENU_SET_VOL: Receiver audio gain, 1-63.
+MENU_SET_KEY: Key to hold with PTT at power-on to lock or unlock the menu.
+MENU_NOAA_S: Scan the NOAA weather channels automatically.
+MENU_VOX_DELAY: How long VOX keeps transmitting after you stop speaking.
+MENU_RX_LOCK: ON: only receive on frequencies where F Lock allows TX.
+MENU_FLASHLIGHT_MODE: Flashlight key: ALL cycles on, blink and SOS, ON/OFF only toggles it.
+MENU_F_LOCK: TX band plan: the bands where transmitting is allowed.
+MENU_350EN: Enable the 350-400MHz band.
+MENU_F_CALI: Reference crystal calibration: corrects the frequency error.
+MENU_BATCAL: Battery voltage calibration: adjust until the voltage matches a meter.
+MENU_BATTYP: Battery type, for the charge percentage.
+MENU_RESET: Reset. VFO: settings and VFOs, keeps the channels. ALL: everything.

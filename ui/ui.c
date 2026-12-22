@@ -37,6 +37,7 @@
 #include "ui/inputbox.h"
 #include "ui/main.h"
 #include "ui/menu.h"
+#include "ui/menu_help.h"
 #include "ui/scanner.h"
 #include "ui/ui.h"
 #include "../misc.h"
@@ -87,6 +88,12 @@ void GUI_SelectNextDisplay(GUI_DisplayType_t Display)
 
         gInputBoxIndex       = 0;
         gIsInSubMenu         = false;
+#ifdef ENABLE_MENU_HELP_SCREEN
+        if (gMenuHelpState != MENU_HELP_OFF) {
+            gMenuHelpState   = MENU_HELP_OFF;
+            gUpdateStatus    = true;    // the QR code covers the status line
+        }
+#endif
 #ifdef ENABLE_CSS_SCAN_KEEP_VFO
         if (gCssBackgroundScan)
             SCANNER_RestoreVfo();   // leaving the menu during an RxCTCS/RxDCS scan

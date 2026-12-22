@@ -33,6 +33,7 @@
 #include "ui/helper.h"
 #include "ui/ui.h"
 #include "ui/status.h"
+#include "ui/menu_help.h"
 
 #ifdef ENABLE_FEAT_F4HWN_RX_TX_TIMER
 #ifndef ENABLE_FEAT_F4HWN_DEBUG
@@ -59,6 +60,11 @@ void UI_DisplayStatus()
     char str[8] = "";
 
     gUpdateStatus = false;
+
+#ifdef ENABLE_MANUAL_QR
+    if (gMenuHelpState == MENU_HELP_QR)
+        return;     // the QR code uses the status line too
+#endif
     memset(gStatusLine, 0, sizeof(gStatusLine));
 
     uint8_t     *line = gStatusLine;

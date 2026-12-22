@@ -37,6 +37,7 @@
 #include "helper.h"
 #include "inputbox.h"
 #include "menu.h"
+#include "menu_help.h"
 #include "ui.h"
 
 
@@ -518,6 +519,11 @@ void UI_DisplayMenu(void)
     const unsigned int menu_item_x2    = LCD_WIDTH - 1;
     unsigned int       i;
     char               String[64];  // bigger cuz we can now do multi-line in one string (use '\n' char)
+
+#ifdef ENABLE_MENU_HELP_SCREEN
+    if (UI_DisplayMenuHelp())
+        return;
+#endif
 
 #ifdef ENABLE_DTMF_CALLING
     char               Contact[16];

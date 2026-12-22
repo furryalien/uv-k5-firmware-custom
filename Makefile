@@ -64,6 +64,10 @@ ENABLE_VOX_EXIT                 ?= 1
 ENABLE_CSS_SCAN_KEEP_VFO        ?= 1
 # Bug fix: 8.33kHz spectrum steps follow the airband channels (25kHz / 3)
 ENABLE_SPECTRUM_8_33_STEP       ?= 1
+# On-radio help: * on a menu item shows what it does (about 3.5 KB)
+ENABLE_MENU_HELP                ?= 1
+# * on a menu item (or * again in its help) shows a QR code of the manual URL
+ENABLE_MANUAL_QR                ?= 1
 # CH SAVE side key action: opens ChSave, needs ENABLE_FEAT_F4HWN
 ENABLE_CH_SAVE_KEY              ?= 1
 # FlMode menu: flashlight cycles ON/OFF only, or also BLINK/SOS. Only builds
@@ -218,6 +222,10 @@ OBJS += screenshot.o
 endif
 ifeq ($(ENABLE_FEAT_F4HWN_GAME), 1)
 OBJS += app/breakout.o
+endif
+ifneq ($(ENABLE_MENU_HELP)$(ENABLE_MANUAL_QR),00)
+OBJS += ui/menu_help.o
+OBJS += ui/menu_help_data.o
 endif
 OBJS += app/scanner.o
 ifeq ($(ENABLE_UART),1)
@@ -582,6 +590,12 @@ ifeq ($(ENABLE_CSS_SCAN_KEEP_VFO),1)
 endif
 ifeq ($(ENABLE_SPECTRUM_8_33_STEP),1)
 	CFLAGS  += -DENABLE_SPECTRUM_8_33_STEP
+endif
+ifeq ($(ENABLE_MENU_HELP),1)
+	CFLAGS  += -DENABLE_MENU_HELP
+endif
+ifeq ($(ENABLE_MANUAL_QR),1)
+	CFLAGS  += -DENABLE_MANUAL_QR
 endif
 ifeq ($(ENABLE_FLASHLIGHT_MODE),1)
 	CFLAGS  += -DENABLE_FLASHLIGHT_MODE

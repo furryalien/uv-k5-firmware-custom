@@ -95,6 +95,8 @@ bandscope() {
         ENABLE_CH_SAVE_KEY=0 \
         ENABLE_CSS_SCAN_KEEP_VFO=0 \
         ENABLE_SPECTRUM_8_33_STEP=0 \
+        ENABLE_MENU_HELP=0 \
+        ENABLE_MANUAL_QR=0 \
         EDITION_STRING=Bandscope \
         TARGET=f4hwn.bandscope \
         && cp f4hwn.bandscope* compiled-firmware/ \
@@ -124,6 +126,8 @@ broadcast() {
         ENABLE_CH_SAVE_KEY=0 \
         ENABLE_CSS_SCAN_KEEP_VFO=0 \
         ENABLE_SPECTRUM_8_33_STEP=0 \
+        ENABLE_MENU_HELP=0 \
+        ENABLE_MANUAL_QR=0 \
         EDITION_STRING=Broadcast \
         TARGET=f4hwn.broadcast \
         && cp f4hwn.broadcast* compiled-firmware/ \
@@ -159,6 +163,8 @@ basic() {
         ENABLE_CH_SAVE_KEY=0 \
         ENABLE_CSS_SCAN_KEEP_VFO=0 \
         ENABLE_SPECTRUM_8_33_STEP=0 \
+        ENABLE_MENU_HELP=0 \
+        ENABLE_MANUAL_QR=0 \
         EDITION_STRING=Basic \
         TARGET=f4hwn.basic \
         && cp f4hwn.basic* compiled-firmware/ \
@@ -179,6 +185,7 @@ rescueops() {
         ENABLE_FEAT_F4HWN_GMRS_FRS_MURS=1 \
         ENABLE_NOAA=1 \
         ENABLE_FEAT_F4HWN_RESCUE_OPS=1 \
+        ENABLE_MENU_HELP=0 \
         EDITION_STRING=RescueOps \
         TARGET=f4hwn.rescueops \
         && cp f4hwn.rescueops* compiled-firmware/ \
@@ -207,6 +214,8 @@ game() {
         ENABLE_CH_SAVE_KEY=0 \
         ENABLE_CSS_SCAN_KEEP_VFO=0 \
         ENABLE_SPECTRUM_8_33_STEP=0 \
+        ENABLE_MENU_HELP=0 \
+        ENABLE_MANUAL_QR=0 \
         EDITION_STRING=Game \
         TARGET=f4hwn.game \
         && cp f4hwn.game* compiled-firmware/ \

@@ -40,6 +40,7 @@
 #endif
 #include "ui/inputbox.h"
 #include "ui/menu.h"
+#include "ui/menu_help.h"
 #include "ui/ui.h"
 
 #ifndef ARRAY_SIZE
@@ -2002,8 +2003,59 @@ static void MENU_Key_UP_DOWN(bool bKeyPressed, bool bKeyHeld, int8_t Direction)
     gRequestDisplayScreen = DISPLAY_MENU;
 }
 
+#ifdef ENABLE_MENU_HELP_SCREEN
+// * on a menu item (not in its value): help, * again: manual QR code, any other
+// key: back to the menu. True when the key was used here.
+static bool MENU_HelpKey(KEY_Code_t Key, bool bKeyPressed, bool bKeyHeld)
+{
+    static KEY_Code_t helpKey = KEY_INVALID;   // key that opened / closed it: eat its release
+
+    if (Key == helpKey) {
+        if (!bKeyPressed)
+            helpKey = KEY_INVALID;
+        return true;
+    }
+
+    if (!bKeyPressed || bKeyHeld)   // the rest of a key pressed before
+        return gMenuHelpState != MENU_HELP_OFF;
+
+    if (gMenuHelpState == MENU_HELP_OFF) {
+        if (Key != KEY_STAR || gIsInSubMenu)
+            return false;
+    #ifdef ENABLE_MENU_HELP
+        gMenuHelpState = MENU_HELP_TEXT;
+    #else
+        gMenuHelpState = MENU_HELP_QR;
+    #endif
+        gMenuCountdown = menu_timeout_long_500ms;   // time to read
+    }
+    #if defined(ENABLE_MENU_HELP) && defined(ENABLE_MANUAL_QR)
+    else if (Key == KEY_STAR && gMenuHelpState == MENU_HELP_TEXT) {
+        gMenuHelpState = MENU_HELP_QR;
+    }
+    #endif
+    else {
+        gMenuHelpState = MENU_HELP_OFF;
+        gMenuCountdown = menu_timeout_500ms;
+        gUpdateStatus  = true;      // the QR code covers the status line
+        if (Key == KEY_PTT)
+            return false;           // close and transmit
+    }
+
+    helpKey        = Key;
+    gBeepToPlay    = BEEP_1KHZ_60MS_OPTIONAL;
+    gUpdateDisplay = true;
+    return true;
+}
+#endif
+
 void MENU_ProcessKeys(KEY_Code_t Key, bool bKeyPressed, bool bKeyHeld)
 {
+#ifdef ENABLE_MENU_HELP_SCREEN
+    if (MENU_HelpKey(Key, bKeyPressed, bKeyHeld))
+        return;
+#endif
+
     switch (Key)
     {
         case KEY_0:
