@@ -494,6 +494,26 @@ static void CMD_0602_WriteBK4819Reg(const uint8_t *pBuffer)
 }
 #endif
 
+// Called whenever the buffer ends in an incomplete frame. If no more bytes
+// arrive for ~100ms (10 polls, one every 10ms) the rest is not coming, e.g. an
+// upload was cut off: drop it, or it would swallow the commands that follow.
+static void DropStalledFrame(uint16_t DmaLength)
+{
+    static uint16_t LastDmaLength;
+    static uint8_t  StalledPolls;
+
+    if (DmaLength != LastDmaLength)
+    {
+        LastDmaLength = DmaLength;
+        StalledPolls  = 0;
+    }
+    else if (++StalledPolls >= 10)
+    {
+        StalledPolls     = 0;
+        gUART_WriteIndex = DmaLength;
+    }
+}
+
 bool UART_IsCommandAvailable(void)
 {
     uint16_t Index;
@@ -520,7 +540,10 @@ bool UART_IsCommandAvailable(void)
             CommandLength = (DmaLength + sizeof(UART_DMA_Buffer)) - gUART_WriteIndex;
 
         if (CommandLength < 8)
-            return 0;
+        {
+            DropStalledFrame(DmaLength);
+            return false;
+        }
 
         if (UART_DMA_Buffer[DMA_INDEX(gUART_WriteIndex, 1)] == 0xCD)
             break;
@@ -538,7 +561,10 @@ bool UART_IsCommandAvailable(void)
     }
 
     if (CommandLength < (Size + 8))
+    {
+        DropStalledFrame(DmaLength);
         return false;
+    }
 
     Index     = DMA_INDEX(Index, 2);
     TailIndex = DMA_INDEX(Index, Size + 2);
